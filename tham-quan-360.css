@@ -1,0 +1,437 @@
+/* =====================================================================
+   MỤC "THAM QUAN 360°"
+   Mỗi tour một phong cách: data-tour="den" | "dinh" | "pho"
+   ===================================================================== */
+
+.muc-360 {
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(201,154,46,.16), transparent 60%),
+    linear-gradient(180deg, #24120e 0%, #140a08 100%);
+  color: var(--giay);
+  padding-bottom: clamp(2rem, 5vw, 4rem);
+}
+.muc-360 h2 { color: var(--nhu-nhat); }
+.muc-360 .gioi-thieu { opacity: .9; }
+
+/* Bảng màu từng tour */
+.vr-khung {
+  --vr-chinh: #b3261e; --vr-phu: #e0b45a; --vr-sang: #ffe3a3;
+  --vr-kinh: rgba(40, 10, 8, .55); --vr-vien: rgba(255, 220, 160, .28);
+  --vr-chu-tieu-de: var(--chu-tieu-de);
+}
+.vr-khung[data-tour="dinh"] {
+  --vr-chinh: #7a4a24; --vr-phu: #e9cf8a; --vr-sang: #fff1c9;
+  --vr-kinh: rgba(45, 26, 12, .55); --vr-vien: rgba(233, 207, 138, .32);
+}
+.vr-khung[data-tour="pho"] {
+  --vr-chinh: #1b3a6b; --vr-phu: #ffd36e; --vr-sang: #7fe6ff;
+  --vr-kinh: rgba(8, 18, 42, .55); --vr-vien: rgba(127, 230, 255, .3);
+  --vr-chu-tieu-de: var(--chu-than);
+}
+
+.vr-khung {
+  position: relative;
+  width: min(1320px, 100% - 2rem);
+  height: clamp(460px, 74vh, 800px);
+  margin: 1.8rem auto 0;
+  border-radius: 18px;
+  overflow: hidden;
+  background: #0c0706;
+  box-shadow: 0 30px 80px rgba(0,0,0,.55), 0 0 0 1px var(--vr-vien);
+  isolation: isolate;
+  color: #fff;
+  font-size: 15px;
+  line-height: 1.5;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.vr-khung [hidden] { display: none !important; }
+.vr-khung.toan-man, .vr-khung.gia-toan-man { width: 100%; height: 100%; margin: 0; border-radius: 0; }
+.vr-khung.gia-toan-man { position: fixed; inset: 0; z-index: 1000; height: 100dvh; }
+html.vr-khoa-cuon, html.vr-khoa-cuon body { overflow: hidden; }
+
+.vr-xem { position: absolute; inset: 0; transition: filter .45s ease, transform .75s ease; }
+.vr-khung.dang-chuyen .vr-xem { filter: blur(5px) brightness(.85); }
+.vr-xem .pnlm-load-box, .vr-xem .pnlm-about-msg { display: none !important; }
+.vr-xem .pnlm-container { background: #0c0706; }
+
+/* Viền tối nhẹ quanh khung cho cảm giác điện ảnh */
+.vr-khung::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none; z-index: 2;
+  background:
+    linear-gradient(180deg, rgba(0,0,0,.5) 0%, transparent 22%, transparent 66%, rgba(0,0,0,.62) 100%),
+    radial-gradient(ellipse at center, transparent 62%, rgba(0,0,0,.28) 100%);
+}
+
+/* Kính mờ dùng chung */
+.vr-kinh, .vr-tieu-de, .vr-cong-cu, .vr-ban-do, .vr-gioi-thieu, .vr-the, .vr-hop-giua,
+.vr-tu-dong-nhan, .vr-thong-bao, .vr-dau-an, .vr-day-tour button, .vr-bat-am {
+  background: var(--vr-kinh);
+  -webkit-backdrop-filter: blur(14px) saturate(1.3);
+  backdrop-filter: blur(14px) saturate(1.3);
+  border: 1px solid var(--vr-vien);
+}
+
+/* ---------- Thanh trên: tên cảnh + dấu ấn ---------- */
+.vr-tren {
+  position: absolute; z-index: 5; top: 14px; left: 14px; right: 74px;
+  display: flex; justify-content: space-between; align-items: flex-start; gap: 12px;
+  pointer-events: none;
+}
+.vr-tieu-de {
+  pointer-events: auto;
+  max-width: min(440px, 62%);
+  padding: 12px 16px 13px; border-radius: 14px;
+  display: grid; gap: 2px;
+}
+.vr-ten-tour { font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; color: var(--vr-phu); font-weight: 600; }
+.vr-ten-canh { font-family: var(--vr-chu-tieu-de); font-size: clamp(17px, 2.1vw, 23px); line-height: 1.25; }
+.vr-chu-canh { font-size: 13.5px; opacity: .86; }
+.vr-tieu-de.moi .vr-ten-canh, .vr-tieu-de.moi .vr-chu-canh { animation: vr-hien-chu .7s ease both; }
+.vr-tieu-de.moi .vr-chu-canh { animation-delay: .12s; }
+@keyframes vr-hien-chu { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+.vr-goc-phai { display: grid; justify-items: end; gap: 6px; pointer-events: auto; }
+.vr-dau-an {
+  display: inline-flex; align-items: center; gap: 8px; cursor: pointer;
+  padding: 6px 12px 6px 7px; border-radius: 999px; color: #fff; font: inherit; font-size: 13px;
+}
+.vr-dau-an svg { width: 26px; height: 26px; transform: rotate(-8deg); }
+.vr-dau-an b { color: var(--vr-phu); font-size: 14px; }
+.vr-dau-an.nay { animation: vr-nay .7s cubic-bezier(.3,1.6,.5,1); }
+.vr-dau-an.du { box-shadow: 0 0 0 2px var(--nhu), 0 0 22px rgba(233,207,138,.6); }
+@keyframes vr-nay { 0% { transform: scale(1); } 40% { transform: scale(1.25); } 100% { transform: scale(1); } }
+.vr-minh-hoa {
+  font-size: 11px; letter-spacing: .08em; text-transform: uppercase;
+  padding: 3px 9px; border-radius: 999px; background: rgba(0,0,0,.45); color: rgba(255,255,255,.8);
+}
+
+/* ---------- Thanh công cụ bên phải ---------- */
+.vr-cong-cu {
+  position: absolute; z-index: 5; top: 14px; right: 14px;
+  display: flex; flex-direction: column; gap: 4px; padding: 5px; border-radius: 16px;
+}
+.vr-cong-cu button {
+  width: 42px; height: 42px; border-radius: 11px; border: 0; cursor: pointer;
+  display: grid; place-items: center; background: transparent; color: #fff;
+  transition: background .2s, color .2s;
+}
+.vr-cong-cu button[hidden] { display: none; }
+.vr-cong-cu button:hover, .vr-cong-cu button:focus-visible { background: rgba(255,255,255,.14); outline: none; }
+.vr-cong-cu button[aria-pressed="true"], .vr-cong-cu button.bat { color: var(--vr-phu); }
+.vr-cong-cu svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.vr-cong-cu svg .dac { fill: currentColor; stroke: none; }
+.vr-cong-cu .vr-nut-chu { font: 600 14px/1 var(--chu-than); }
+.vr-cong-cu [data-nut="am-thanh"] .gach { display: none; }
+.vr-cong-cu [data-nut="am-thanh"].tat .gach { display: inline; }
+.vr-cong-cu [data-nut="am-thanh"].tat .song { display: none; }
+.vr-cong-cu [data-nut="am-thanh"].tat { color: rgba(255,255,255,.6); }
+
+/* ---------- Nhãn tự động dẫn tour ---------- */
+.vr-tu-dong-nhan {
+  position: absolute; z-index: 5; left: 50%; bottom: 134px; transform: translate(-50%, -8px);
+  margin: 0; padding: 7px 16px 7px 30px; border-radius: 999px; font-size: 13px; white-space: nowrap;
+  opacity: 0; transition: opacity .35s, transform .35s; pointer-events: none;
+}
+.vr-tu-dong-nhan::before {
+  content: ""; position: absolute; left: 13px; top: 50%; width: 8px; height: 8px; margin-top: -4px;
+  border-radius: 50%; background: #ff5a4a; box-shadow: 0 0 0 0 rgba(255,90,74,.7); animation: vr-nhip 1.6s infinite;
+}
+.vr-tu-dong-nhan.hien { opacity: 1; transform: translate(-50%, 0); }
+@keyframes vr-nhip { 70% { box-shadow: 0 0 0 9px rgba(255,90,74,0); } 100% { box-shadow: 0 0 0 0 rgba(255,90,74,0); } }
+
+/* ---------- Sơ đồ mini ---------- */
+.vr-ban-do {
+  position: absolute; z-index: 5; left: 14px; bottom: 132px;
+  width: 190px; border-radius: 14px; padding: 6px 8px 8px;
+  transition: width .3s;
+}
+.vr-ban-do-nut {
+  display: flex; align-items: center; gap: 6px; border: 0; background: none; color: #fff;
+  font: 600 12px/1 var(--chu-than); letter-spacing: .1em; text-transform: uppercase; cursor: pointer; padding: 4px 2px 6px;
+}
+.vr-ban-do-nut svg { width: 16px; height: 16px; fill: none; stroke: var(--vr-phu); stroke-width: 1.8; stroke-linejoin: round; }
+.vr-ban-do > svg { display: block; width: 100%; height: auto; }
+.vr-ban-do.thu-gon { width: auto; padding-bottom: 6px; }
+.vr-ban-do.thu-gon > svg { display: none; }
+.vr-ban-do .net line { stroke: var(--vr-phu); stroke-opacity: .55; stroke-width: 1.2; stroke-dasharray: 2.5 2.5; }
+.vr-khung[data-tour="dinh"] .vr-ban-do .net line { stroke-dasharray: none; stroke-width: 2; }
+.vr-khung[data-tour="pho"] .vr-ban-do .net line { stroke: var(--vr-sang); stroke-dasharray: none; filter: drop-shadow(0 0 2px var(--vr-sang)); }
+.vr-ban-do .non { fill: var(--vr-sang); fill-opacity: .28; stroke: none; pointer-events: none; }
+.vr-ban-do .nut { cursor: pointer; }
+.vr-ban-do .nut circle { fill: rgba(0,0,0,.55); stroke: var(--vr-phu); stroke-width: 1.4; transition: fill .3s; }
+.vr-ban-do .nut text { font: 700 8px var(--chu-than); fill: #fff; pointer-events: none; }
+.vr-ban-do .nut.dang-o circle { fill: var(--vr-chinh); stroke: var(--vr-sang); stroke-width: 2; }
+.vr-ban-do .nut:hover circle { fill: var(--vr-chinh); }
+
+/* ---------- Dải dưới: chọn tour + các cảnh ---------- */
+.vr-duoi {
+  position: absolute; z-index: 5; left: 0; right: 0; bottom: 0;
+  padding: 0 14px 12px; display: grid; gap: 8px; justify-items: center;
+}
+.vr-day-tour { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+.vr-day-tour button {
+  border-radius: 999px; padding: 6px 14px; color: #fff; cursor: pointer;
+  font: 600 13px/1.2 var(--chu-than); transition: background .25s, color .25s;
+}
+.vr-day-tour button.dang-chon { background: var(--vr-phu); color: #1b100c; border-color: var(--vr-phu); }
+.vr-day-tour button:hover:not(.dang-chon) { background: rgba(255,255,255,.18); }
+.vr-day-canh {
+  display: flex; gap: 8px; max-width: 100%; overflow-x: auto; padding: 2px 2px 4px;
+  scrollbar-width: none; scroll-snap-type: x proximity;
+}
+.vr-day-canh::-webkit-scrollbar { display: none; }
+.vr-day-canh button {
+  flex: 0 0 auto; position: relative; width: 132px; height: 70px; padding: 0; border: 2px solid transparent;
+  border-radius: 10px; overflow: hidden; cursor: pointer; background: #000; scroll-snap-align: center;
+  transition: border-color .25s, transform .25s; box-shadow: 0 6px 18px rgba(0,0,0,.4);
+}
+.vr-day-canh button img { width: 100%; height: 100%; object-fit: cover; opacity: .78; transition: opacity .25s, transform .4s; }
+.vr-day-canh button span {
+  position: absolute; inset: auto 0 0 0; padding: 14px 7px 5px; text-align: left;
+  font-size: 11.5px; line-height: 1.25; color: #fff;
+  background: linear-gradient(180deg, transparent, rgba(0,0,0,.85));
+}
+.vr-day-canh button em { font-style: normal; color: var(--vr-phu); font-weight: 700; }
+.vr-day-canh button:hover img { opacity: 1; transform: scale(1.06); }
+.vr-day-canh button.dang-chon { border-color: var(--vr-phu); transform: translateY(-3px); }
+.vr-day-canh button.dang-chon img { opacity: 1; }
+
+/* ---------- Điểm bấm trong ảnh (chung) ---------- */
+.vr-xem .vr-diem {
+  width: 56px; height: 56px; cursor: pointer; z-index: 3;
+  display: grid; place-items: center;
+}
+.vr-diem .vr-icon { width: 100%; height: 100%; display: grid; place-items: center; transition: transform .25s; }
+.vr-diem:hover .vr-icon, .vr-diem:focus-visible .vr-icon { transform: scale(1.12); }
+.vr-diem:focus-visible { outline: none; }
+.vr-diem svg { width: 100%; height: 100%; overflow: visible; }
+
+/* Khung xem trước khi rê chuột */
+.vr-goi-y {
+  position: absolute; left: 50%; bottom: calc(100% + 10px); transform: translate(-50%, 6px);
+  display: grid; justify-items: center; gap: 0; min-width: 120px; max-width: 220px;
+  padding: 0; border-radius: 12px; overflow: hidden; pointer-events: none;
+  background: rgba(15, 8, 6, .82); border: 1px solid var(--vr-vien);
+  box-shadow: 0 10px 30px rgba(0,0,0,.45);
+  opacity: 0; transition: opacity .22s, transform .22s; white-space: normal;
+}
+.vr-goi-y img { width: 200px; height: 100px; object-fit: cover; display: block; }
+.vr-goi-y b { padding: 6px 10px 7px; font: 600 13px/1.3 var(--chu-than); color: #fff; text-align: center; }
+.vr-diem:hover .vr-goi-y, .vr-diem:focus-visible .vr-goi-y { opacity: 1; transform: translate(-50%, 0); }
+@media (hover: none) {
+  .vr-goi-y { opacity: .95; transform: translate(-50%, 0); bottom: auto; top: calc(100% + 2px); min-width: 0; border-radius: 999px; }
+  .vr-goi-y img { display: none; }
+  .vr-goi-y b { padding: 2px 9px 3px; font-size: 11px; white-space: nowrap; }
+  .vr-diem-dau-an .vr-goi-y { display: none; }
+}
+
+/* Kiểu 1 – Đền Xã Tắc: mũi tên nằm trên mặt đất */
+.vr-kieu-mui-ten .vr-icon { transform: perspective(160px) rotateX(48deg); }
+.vr-kieu-mui-ten:hover .vr-icon { transform: perspective(160px) rotateX(38deg) scale(1.12); }
+.vr-kieu-mui-ten svg circle { fill: rgba(120, 20, 14, .55); stroke: var(--vr-phu); stroke-width: 2.5; }
+.vr-kieu-mui-ten svg path { fill: none; stroke: #fff4dc; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.vr-kieu-mui-ten svg { filter: drop-shadow(0 4px 6px rgba(0,0,0,.5)); animation: vr-mui-ten 1.8s ease-in-out infinite; }
+@keyframes vr-mui-ten { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+/* Kiểu 2 – Đình Vạn Ninh: logo nhà trường trong vòng vàng */
+.vr-kieu-logo { width: 62px !important; height: 62px !important; }
+.vr-kieu-logo .vr-icon {
+  border-radius: 50%; background: radial-gradient(circle, #fffaf0 0%, #f3e2b8 100%);
+  border: 3px solid var(--vr-phu); box-shadow: 0 6px 18px rgba(0,0,0,.45);
+  position: relative;
+}
+.vr-kieu-logo .vr-icon::before {
+  content: ""; position: absolute; inset: -9px; border-radius: 50%;
+  border: 2px solid var(--vr-phu); opacity: 0; animation: vr-vong 2.4s ease-out infinite;
+}
+.vr-kieu-logo img { width: 74%; height: auto; }
+@keyframes vr-vong { 0% { transform: scale(.85); opacity: .9; } 100% { transform: scale(1.45); opacity: 0; } }
+
+/* Kiểu 3 – Phố đi bộ: chấm tròn phát sáng */
+.vr-kieu-cham { width: 46px !important; height: 46px !important; }
+.vr-kieu-cham .vr-icon { position: relative; }
+.vr-kieu-cham i {
+  width: 18px; height: 18px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 0 4px rgba(127,230,255,.45), 0 0 18px 6px rgba(127,230,255,.75), 0 0 40px 10px rgba(255,211,110,.35);
+}
+.vr-kieu-cham .vr-icon::before, .vr-kieu-cham .vr-icon::after {
+  content: ""; position: absolute; inset: 6px; border-radius: 50%; border: 2px solid var(--vr-sang);
+  animation: vr-song 2.2s ease-out infinite;
+}
+.vr-kieu-cham .vr-icon::after { animation-delay: 1.1s; }
+@keyframes vr-song { 0% { transform: scale(.5); opacity: 1; } 100% { transform: scale(1.7); opacity: 0; } }
+
+/* Điểm thông tin & video */
+.vr-diem-tin, .vr-diem-video { width: 40px !important; height: 40px !important; }
+.vr-diem-tin svg circle, .vr-diem-video svg circle { fill: rgba(255,255,255,.92); stroke: var(--vr-phu); stroke-width: 4; }
+.vr-diem-tin svg text { font: 700 36px/1 Georgia, serif; fill: var(--vr-chinh); }
+.vr-diem-video svg .dac { fill: var(--vr-chinh); }
+.vr-diem-tin .vr-icon, .vr-diem-video .vr-icon { filter: drop-shadow(0 4px 8px rgba(0,0,0,.45)); animation: vr-tho 2.6s ease-in-out infinite; }
+.vr-khung[data-tour="pho"] .vr-diem-tin svg circle, .vr-khung[data-tour="pho"] .vr-diem-video svg circle { fill: rgba(10,22,50,.85); stroke: var(--vr-sang); }
+.vr-khung[data-tour="pho"] .vr-diem-tin svg text, .vr-khung[data-tour="pho"] .vr-diem-video svg .dac { fill: var(--vr-sang); }
+@keyframes vr-tho { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.08); } }
+
+/* Dấu ấn ẩn (trò chơi) */
+.vr-diem-dau-an { width: 34px !important; height: 34px !important; }
+.vr-diem-dau-an .vr-icon { opacity: .82; transform: rotate(-10deg); animation: vr-lap-lanh 3.4s ease-in-out infinite; }
+.vr-diem-dau-an .nen { fill: #b3261e; }
+.vr-diem-dau-an .vien { fill: none; stroke: #fff; stroke-width: 3; }
+.vr-diem-dau-an text { font: 700 28px/1 "Noto Serif", serif; fill: #fff; }
+@keyframes vr-lap-lanh { 0%, 82%, 100% { filter: none; } 90% { filter: drop-shadow(0 0 8px #ffd36e) brightness(1.3); } }
+
+/* ---------- Màn hình chờ ---------- */
+.vr-tai {
+  position: absolute; inset: 0; z-index: 8; display: grid; place-items: center;
+  opacity: 0; transition: opacity .45s;
+}
+.vr-tai::before {
+  content: ""; position: absolute; inset: -30px; background: var(--nen, #140a08) center / cover no-repeat;
+  filter: blur(22px) brightness(.55) saturate(1.2); transform: scale(1.1);
+}
+.vr-tai.hien { opacity: 1; }
+.vr-tai-hop { position: relative; display: grid; justify-items: center; gap: 8px; text-align: center; padding: 1rem; }
+.vr-tai-logo { width: 72px; height: auto; filter: drop-shadow(0 6px 16px rgba(0,0,0,.5)); animation: vr-tho 2s ease-in-out infinite; }
+.vr-tai-ten { font-family: var(--chu-tieu-de); font-size: 22px; }
+.vr-tai-chu { font-size: 13px; opacity: .8; }
+.vr-tai-thanh { width: 220px; height: 4px; border-radius: 2px; background: rgba(255,255,255,.2); overflow: hidden; }
+.vr-tai-thanh i { display: block; height: 100%; width: 0; background: linear-gradient(90deg, var(--vr-phu), var(--vr-sang)); transition: width .2s; }
+.vr-tai-so { font-size: 12px; opacity: .7; font-variant-numeric: tabular-nums; }
+
+/* ---------- Mở đầu "hành tinh nhỏ" ---------- */
+.vr-hanh-tinh { position: absolute; inset: 0; z-index: 7; overflow: hidden; background: #0c0706; pointer-events: none; }
+.vr-hanh-tinh-nen, .vr-hanh-tinh-anh { position: absolute; background: var(--anh) center / contain no-repeat; }
+.vr-hanh-tinh-nen { inset: -40px; background-size: cover; filter: blur(30px) brightness(.7); opacity: 0; transition: opacity .8s; }
+.vr-hanh-tinh-anh {
+  left: 50%; top: 50%; width: min(118%, 150vh); aspect-ratio: 1; height: auto;
+  transform: translate(-50%, -50%) scale(.25) rotate(-200deg); opacity: 0;
+  -webkit-mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+  mask-image: radial-gradient(circle, #000 52%, transparent 70%);
+}
+.vr-hanh-tinh.hien .vr-hanh-tinh-nen { opacity: 1; }
+.vr-hanh-tinh.hien .vr-hanh-tinh-anh {
+  animation: vr-hanh-tinh-vao 2.3s cubic-bezier(.2,.75,.25,1) forwards;
+}
+.vr-hanh-tinh.bung { transition: opacity 1.2s ease .1s; opacity: 0; }
+.vr-hanh-tinh.bung .vr-hanh-tinh-anh {
+  animation: vr-hanh-tinh-bung 1.3s cubic-bezier(.55,0,.8,.4) forwards;
+}
+@keyframes vr-hanh-tinh-vao {
+  from { transform: translate(-50%, -50%) scale(.25) rotate(-200deg); opacity: 0; }
+  35% { opacity: 1; }
+  to { transform: translate(-50%, -50%) scale(.82) rotate(0deg); opacity: 1; }
+}
+@keyframes vr-hanh-tinh-bung {
+  from { transform: translate(-50%, -50%) scale(.82) rotate(0deg); }
+  to { transform: translate(-50%, -50%) scale(3.4) rotate(40deg); }
+}
+
+/* ---------- Khung giới thiệu tour ---------- */
+.vr-gioi-thieu {
+  position: absolute; z-index: 6; left: 50%; top: 50%; width: min(520px, calc(100% - 28px));
+  transform: translate(-50%, calc(-50% + 14px)); opacity: 0; transition: opacity .35s, transform .35s;
+  border-radius: 18px; padding: 18px 22px 20px; text-align: center;
+}
+.vr-gioi-thieu.hien { opacity: 1; transform: translate(-50%, -50%); }
+.vr-gioi-thieu h3 { font-family: var(--vr-chu-tieu-de); font-size: 24px; color: var(--vr-sang); margin-bottom: .3em; }
+.vr-gioi-thieu p { margin: 0 0 .6em; font-size: 14.5px; }
+.vr-gioi-thieu .vr-goi-y-game { font-size: 13px; color: var(--vr-phu); }
+.vr-gioi-thieu .vr-goi-y-game:empty { display: none; }
+.vr-gioi-thieu .nut { margin-top: .3rem; padding: .5rem 1.2rem; font-size: 14px; }
+
+/* ---------- Khung thông tin / video ---------- */
+.vr-the {
+  position: absolute; z-index: 6; right: 74px; top: 14px; width: min(360px, calc(100% - 100px));
+  max-height: calc(100% - 150px); overflow-y: auto;
+  border-radius: 16px; padding: 0 0 14px;
+  opacity: 0; transform: translateX(16px); transition: opacity .3s, transform .3s;
+}
+.vr-the.hien { opacity: 1; transform: none; }
+.vr-the img, .vr-the video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; display: block; background: #000; }
+.vr-the video[hidden], .vr-the img[hidden] { display: none; }
+.vr-the h3 { font-family: var(--vr-chu-tieu-de); font-size: 19px; margin: 14px 16px 6px; padding-right: 26px; color: var(--vr-sang); }
+.vr-the p { margin: 0 16px; font-size: 14px; }
+.vr-dong {
+  position: absolute; top: 8px; right: 8px; z-index: 1; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; cursor: pointer; font-size: 22px; line-height: 1; color: #fff; background: rgba(0,0,0,.55);
+}
+.vr-dong:hover { background: var(--vr-chinh); }
+
+/* Hộp giữa màn hình: chia sẻ, huy hiệu */
+.vr-hop-giua {
+  position: absolute; z-index: 9; left: 50%; top: 50%; width: min(400px, calc(100% - 28px));
+  max-height: calc(100% - 28px); overflow-y: auto;
+  transform: translate(-50%, -46%); opacity: 0; transition: opacity .3s, transform .3s;
+  border-radius: 20px; padding: 22px 22px 20px; text-align: center;
+  background: rgba(20, 10, 8, .86);
+}
+.vr-hop-giua.hien { opacity: 1; transform: translate(-50%, -50%); }
+.vr-hop-giua h3 { font-family: var(--vr-chu-tieu-de); font-size: 19px; color: var(--vr-sang); padding: 0 24px; }
+.vr-hop-giua p { font-size: 13.5px; opacity: .88; margin: .5em 0 .9em; }
+.vr-qr { width: 200px; margin: 10px auto 0; background: #fff; border-radius: 12px; padding: 8px; }
+.vr-qr svg { display: block; width: 100%; height: auto; }
+.vr-chia-se-link { display: flex; gap: 6px; margin-bottom: 10px; }
+.vr-chia-se-link input {
+  flex: 1; min-width: 0; font: 12.5px var(--chu-than); padding: 8px 10px; border-radius: 10px;
+  border: 1px solid var(--vr-vien); background: rgba(0,0,0,.35); color: #fff;
+}
+.vr-hop-giua .nut-nho { color: var(--vr-sang); border-color: var(--vr-vien); font-size: 13px; padding: .45rem .9rem; }
+.vr-huy-hieu-anh { width: 120px; height: 120px; margin: 4px auto 8px; display: block; animation: vr-huy-hieu 1s cubic-bezier(.3,1.5,.5,1) both; }
+@keyframes vr-huy-hieu { from { transform: scale(.3) rotate(-30deg); opacity: 0; } to { transform: none; opacity: 1; } }
+.vr-huy-hieu .cum-nut { justify-content: center; margin-top: .6rem; }
+.vr-huy-hieu .nut { font-size: 14px; padding: .55rem 1.1rem; }
+.vr-huy-hieu .nut:not(.nut-chinh) { color: #fff; }
+
+/* Thông báo nhỏ */
+.vr-thong-bao {
+  position: absolute; z-index: 7; left: 50%; top: 64px; width: min(420px, calc(100% - 28px));
+  transform: translate(-50%, -10px); opacity: 0; transition: opacity .3s, transform .3s;
+  border-radius: 14px; padding: 10px 14px 11px 52px; display: grid; gap: 2px; font-size: 13.5px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='6' y='6' width='52' height='52' rx='7' fill='%23b3261e'/%3E%3Crect x='12' y='12' width='40' height='40' rx='4' fill='none' stroke='%23fff' stroke-width='3'/%3E%3C/svg%3E");
+  background-repeat: no-repeat; background-size: 28px; background-position: 14px 50%;
+}
+.vr-thong-bao.hien { opacity: 1; transform: translate(-50%, 0); }
+.vr-thong-bao b { color: var(--vr-phu); }
+.vr-bat-am {
+  position: absolute; z-index: 7; left: 50%; bottom: 150px; transform: translateX(-50%);
+  border-radius: 999px; padding: 8px 16px; color: #fff; cursor: pointer; font: 600 13px var(--chu-than);
+  opacity: 0; transition: opacity .3s;
+}
+.vr-bat-am.hien { opacity: 1; }
+
+.vr-loi .vr-xem::before, .vr-loi-chu {
+  content: "Không tải được trình xem 360°."; position: absolute; inset: 0; display: grid; place-items: center; color: #fff;
+}
+
+/* Nút "Xem 360°" ở mục Hành trình */
+.cum-nut-nho { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; }
+.diem .cum-nut-nho .nut { margin-top: 0; }
+.nut-360 { background: var(--son); border-color: var(--son); color: var(--trang) !important; }
+.nut-360:hover, .nut-360:focus-visible { background: var(--son-dam); }
+
+/* ---------- Điện thoại ---------- */
+@media (max-width: 720px) {
+  .vr-khung { width: 100%; border-radius: 0; height: min(82svh, 720px); min-height: 480px; margin-top: 1.2rem; font-size: 14px; }
+  .vr-tren { top: 10px; left: 10px; right: 10px; flex-direction: column; align-items: stretch; }
+  .vr-tieu-de { max-width: calc(100% - 58px); padding: 9px 12px 10px; }
+  .vr-chu-canh { font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .vr-goc-phai { justify-items: start; grid-auto-flow: column; justify-content: start; align-items: center; }
+  .vr-dau-an span { display: none; }
+  .vr-cong-cu { top: 10px; right: 10px; padding: 3px; gap: 2px; }
+  .vr-cong-cu button { width: 38px; height: 38px; }
+  .vr-tu-dong-nhan { top: auto; bottom: 150px; font-size: 12px; white-space: normal; text-align: center; width: max-content; max-width: calc(100% - 40px); }
+  .vr-ban-do { left: 10px; bottom: 128px; width: 160px; }
+  .vr-duoi { padding: 0 8px 10px; }
+  .vr-day-tour button { font-size: 12px; padding: 5px 10px; }
+  .vr-day-canh { justify-content: flex-start; width: 100%; }
+  .vr-day-canh button { width: 108px; height: 60px; }
+  .vr-the { left: 10px; right: 10px; top: auto; bottom: 10px; width: auto; max-height: 62%; transform: translateY(16px); z-index: 8; }
+  .vr-gioi-thieu { padding: 14px 16px 16px; }
+  .vr-gioi-thieu h3 { font-size: 20px; }
+  .vr-gioi-thieu p { font-size: 13.5px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vr-diem *, .vr-diem .vr-icon, .vr-tai-logo, .vr-dau-an { animation: none !important; }
+  .vr-xem { transition: none; }
+}
